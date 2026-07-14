@@ -29,16 +29,23 @@ export function createHospitalOSClient(options: HospitalOSClientOptions): Hospit
       path: string,
       requestOptions: RequestOptions<TBody> = {}
     ): Promise<ApiResponse<TResponse>> {
-      const response = await fetcher(new URL(path, options.baseUrl), {
-        body:
-          requestOptions.body === undefined ? undefined : JSON.stringify(requestOptions.body),
+      const fetchOptions: RequestInit = {
         headers: {
           "Content-Type": "application/json",
           ...requestOptions.headers
         },
-        method: requestOptions.method ?? "GET",
-        signal: requestOptions.signal
-      });
+        method: requestOptions.method ?? "GET"
+      };
+
+      if (requestOptions.body !== undefined) {
+        fetchOptions.body = JSON.stringify(requestOptions.body);
+      }
+
+      if (requestOptions.signal !== undefined) {
+        fetchOptions.signal = requestOptions.signal;
+      }
+
+      const response = await fetcher(new URL(path, options.baseUrl), fetchOptions);
 
       return (await response.json()) as ApiResponse<TResponse>;
     }

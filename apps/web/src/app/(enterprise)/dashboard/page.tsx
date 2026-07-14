@@ -1,5 +1,6 @@
-import { DashboardPage } from "../../../features/enterprise/components/dashboard-page";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function DashboardRoute() {
-  return <DashboardPage />;
+  return <BlueprintRoute page="dashboard" />;
 }
+

@@ -1,5 +1,6 @@
-import { CopilotPage } from "../../../features/enterprise/components/copilot-page";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function CopilotRoute() {
-  return <CopilotPage />;
+  return <BlueprintRoute page="copilot" />;
 }
+

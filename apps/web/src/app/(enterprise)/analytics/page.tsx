@@ -1,5 +1,6 @@
-import { AnalyticsPage } from "../../../features/enterprise/components/analytics-page";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function AnalyticsRoute() {
-  return <AnalyticsPage />;
+  return <BlueprintRoute page="analytics" />;
 }
+

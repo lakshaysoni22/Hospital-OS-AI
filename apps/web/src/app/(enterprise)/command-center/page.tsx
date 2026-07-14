@@ -1,5 +1,6 @@
-import { CommandCenterPage } from "../../../features/enterprise/components/command-center-page";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function CommandCenterRoute() {
-  return <CommandCenterPage />;
+  return <BlueprintRoute page="command-center" />;
 }
+

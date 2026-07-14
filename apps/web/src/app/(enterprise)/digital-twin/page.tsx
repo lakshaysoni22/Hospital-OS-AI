@@ -1,5 +1,6 @@
-import { DigitalTwinPage } from "../../../features/enterprise/components/digital-twin-page";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function DigitalTwinRoute() {
-  return <DigitalTwinPage />;
+  return <BlueprintRoute page="digital-twin" />;
 }
+

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, cn } from "@hospitalos/ui";
+import { motion } from "framer-motion";
 import { Bell, CheckCheck, X } from "lucide-react";
 
 import { notifications } from "../data/mock-data";
@@ -17,8 +18,12 @@ export function NotificationCenter() {
   }
 
   return (
-    <div className="fixed inset-0 z-[68] bg-slate-950/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="notification-title">
-      <aside className="ml-auto flex h-full w-full max-w-md flex-col border-l border-[var(--hos-color-border)] bg-[var(--hos-color-surface)] shadow-2xl">
+    <div className="fixed inset-0 z-[68] bg-slate-950/48 backdrop-blur-xl" role="dialog" aria-modal="true" aria-labelledby="notification-title">
+      <motion.aside
+        animate={{ x: 0, opacity: 1 }}
+        className="ml-auto flex h-full w-full max-w-md flex-col border-l border-[var(--hos-color-border)] bg-[var(--hos-color-surface-elevated)] shadow-2xl backdrop-blur-2xl"
+        initial={{ x: 32, opacity: 0 }}
+      >
         <div className="flex items-center justify-between border-b border-[var(--hos-color-border)] px-5 py-4">
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-[8px] bg-blue-500/10 text-blue-700 dark:text-blue-200">
@@ -44,13 +49,16 @@ export function NotificationCenter() {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
           <div className="space-y-3">
-            {notifications.map((notification) => (
-              <article
+            {notifications.map((notification, index) => (
+              <motion.article
+                animate={{ opacity: 1, x: 0 }}
                 className={cn(
-                  "rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50 p-4 dark:bg-slate-900/60",
+                  "rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50/85 p-4 shadow-sm backdrop-blur-xl dark:bg-slate-900/60",
                   notification.tone === "rose" ? "border-rose-300/40" : ""
                 )}
+                initial={{ opacity: 0, x: 12 }}
                 key={notification.id}
+                transition={{ delay: index * 0.04, duration: 0.25 }}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -59,7 +67,7 @@ export function NotificationCenter() {
                   </div>
                   <StatusPill status={notification.time} tone={notification.tone} />
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>
@@ -79,7 +87,7 @@ export function NotificationCenter() {
             Acknowledge all
           </Button>
         </div>
-      </aside>
+      </motion.aside>
     </div>
   );
 }

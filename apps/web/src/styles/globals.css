@@ -16,8 +16,10 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--hos-color-accent) 13%, transparent), transparent 28rem),
-    linear-gradient(180deg, color-mix(in srgb, var(--hos-color-bg) 96%, #ffffff), var(--hos-color-bg));
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--hos-color-accent) 16%, transparent), transparent 30rem),
+    radial-gradient(circle at 88% 8%, color-mix(in srgb, #06b6d4 12%, transparent), transparent 28rem),
+    radial-gradient(circle at 52% 118%, color-mix(in srgb, #7c3aed 10%, transparent), transparent 34rem),
+    linear-gradient(180deg, color-mix(in srgb, var(--hos-color-bg) 94%, #ffffff), var(--hos-color-bg));
   color: var(--hos-color-text);
   font-family: var(--hos-font-sans);
   letter-spacing: 0;
@@ -25,9 +27,39 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  content: "";
+  background:
+    linear-gradient(color-mix(in srgb, var(--hos-color-text-muted) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--hos-color-text-muted) 10%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 74%);
+  opacity: 0.35;
+}
+
+body::after {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background:
+    radial-gradient(circle at 18% 18%, color-mix(in srgb, #38bdf8 9%, transparent), transparent 16rem),
+    radial-gradient(circle at 84% 42%, color-mix(in srgb, #8b5cf6 8%, transparent), transparent 18rem);
+  filter: blur(4px);
+  opacity: 0.9;
+}
+
 button,
-a {
+a,
+input,
+textarea {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 ::selection {
@@ -69,4 +101,105 @@ a {
 .field-input:focus {
   border-color: var(--hos-color-focus);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--hos-color-focus) 14%, transparent);
+}
+
+.hos-premium-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.hos-premium-surface::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.36), transparent 32%),
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--hos-color-accent) 14%, transparent), transparent 18rem);
+  opacity: 0.9;
+}
+
+.hos-aurora-border {
+  position: relative;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.hos-aurora-border::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(135deg, rgba(96, 165, 250, 0.72), rgba(34, 211, 238, 0.24), rgba(139, 92, 246, 0.42)) border-box;
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.55;
+}
+
+.hos-shimmer {
+  position: relative;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.hos-shimmer::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.26) 46%, transparent 72%);
+  transform: translateX(-120%);
+  animation: hos-shimmer 2.8s ease-in-out infinite;
+}
+
+.hos-depth-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.recharts-wrapper,
+.recharts-surface {
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button,
+  a,
+  .hos-premium-surface {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes hos-shimmer {
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    filter: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

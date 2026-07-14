@@ -1,5 +1,6 @@
-import { SettingsPage } from "../../../features/enterprise/components/settings-page";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function SettingsRoute() {
-  return <SettingsPage />;
+  return <BlueprintRoute page="settings" />;
 }
+

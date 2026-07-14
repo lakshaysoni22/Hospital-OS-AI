@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { flatNavigation } from "../data/navigation";
 import { useUiStore } from "../stores/ui-store";
+import { AiAvatar } from "./ai-avatar";
 
 export function CommandPalette() {
   const router = useRouter();
@@ -50,7 +51,7 @@ export function CommandPalette() {
       {open ? (
         <motion.div
           animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[75] bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[75] bg-slate-950/60 p-4 backdrop-blur-xl"
           exit={{ opacity: 0 }}
           initial={{ opacity: 0 }}
           role="dialog"
@@ -59,11 +60,12 @@ export function CommandPalette() {
         >
           <motion.div
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="mx-auto mt-[10vh] w-full max-w-2xl overflow-hidden rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface)] shadow-2xl"
+            className="hos-aurora-border mx-auto mt-[10vh] w-full max-w-2xl overflow-hidden rounded-[8px] border border-white/10 bg-[var(--hos-color-surface-elevated)] shadow-[0_30px_120px_rgba(0,0,0,0.32)] backdrop-blur-2xl"
             exit={{ opacity: 0, scale: 0.98, y: 10 }}
             initial={{ opacity: 0, scale: 0.98, y: 10 }}
           >
             <div className="flex items-center gap-3 border-b border-[var(--hos-color-border)] px-4 py-3">
+              <AiAvatar mode={query ? "thinking" : "idle"} showLabel={false} size="sm" />
               <Search aria-hidden="true" className="size-5 text-[var(--hos-color-text-muted)]" />
               <input
                 autoFocus
@@ -93,10 +95,10 @@ export function CommandPalette() {
                 const Icon = item.icon;
 
                 return (
-                  <button
+                  <motion.button
                     className={cn(
                       "flex w-full items-center gap-3 rounded-[8px] px-3 py-3 text-left transition",
-                      index === 0 ? "bg-blue-500/10" : "hover:bg-slate-100 dark:hover:bg-slate-900"
+                      index === 0 ? "bg-blue-500/10 shadow-sm" : "hover:bg-slate-100 dark:hover:bg-slate-900"
                     )}
                     key={item.href}
                     onClick={() => {
@@ -104,6 +106,7 @@ export function CommandPalette() {
                       router.push(item.href as Route);
                     }}
                     type="button"
+                    whileHover={{ x: 3 }}
                   >
                     <span className="flex size-9 items-center justify-center rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface)]">
                       <Icon aria-hidden="true" className="size-4" />
@@ -113,7 +116,7 @@ export function CommandPalette() {
                       <span className="block text-sm text-[var(--hos-color-text-muted)]">{item.href}</span>
                     </span>
                     <ArrowRight aria-hidden="true" className="size-4 text-[var(--hos-color-text-muted)]" />
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

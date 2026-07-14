@@ -4,6 +4,7 @@ import {
   BadgeDollarSign,
   BedDouble,
   Bell,
+  BookOpen,
   Bot,
   BrainCircuit,
   Building2,
@@ -14,6 +15,7 @@ import {
   FileText,
   FlaskConical,
   HeartPulse,
+  HelpCircle,
   LayoutDashboard,
   Microscope,
   Pill,
@@ -91,7 +93,9 @@ export const navigationSections: readonly NavigationSection[] = [
       { href: "/settings", icon: Settings, label: "Settings" },
       { href: "/audit-log", icon: ShieldCheck, label: "Audit Log" },
       { href: "/ai-insights", icon: Microscope, label: "AI Insights" },
-      { href: "/ai-agents", icon: Bot, label: "AI Agents" }
+      { href: "/ai-agents", icon: Bot, label: "AI Agents" },
+      { href: "/help", icon: HelpCircle, label: "Help Center" },
+      { href: "/documentation", icon: BookOpen, label: "Documentation" }
     ]
   }
 ] as const;

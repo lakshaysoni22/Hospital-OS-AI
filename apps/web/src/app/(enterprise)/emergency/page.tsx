@@ -1,6 +1,6 @@
-import { ModulePage } from "../../../features/enterprise/components/module-page";
-import { moduleConfigs } from "../../../features/enterprise/data/mock-data";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function EmergencyRoute() {
-  return <ModulePage config={moduleConfigs.emergency} />;
+  return <BlueprintRoute page="emergency" />;
 }
+

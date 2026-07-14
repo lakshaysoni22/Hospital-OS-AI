@@ -14,10 +14,14 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <div className="min-h-dvh bg-[var(--hos-color-bg)] text-[var(--hos-color-text)]">
+    <div className="relative min-h-dvh overflow-hidden bg-[var(--hos-color-bg)] text-[var(--hos-color-text)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-56 bg-[radial-gradient(circle_at_50%_0%,rgba(59,130,246,0.16),transparent_58%)]"
+      />
       <div className="lg:grid lg:grid-cols-[286px_minmax(0,1fr)]">
         <Sidebar />
-        <div className="min-w-0">
+        <div className="relative z-10 min-w-0">
           <Topbar />
           <motion.main
             animate={{ opacity: 1, y: 0 }}

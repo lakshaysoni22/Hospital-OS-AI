@@ -1,10 +1,10 @@
 "use client";
 
 import { Button, cn } from "@hospitalos/ui";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Ambulance,
   Bot,
-  BrainCircuit,
   CheckCircle2,
   CircleDot,
   MapPin,
@@ -12,16 +12,18 @@ import {
   Pause,
   Send,
   ShieldCheck,
-  Sparkles,
-  Waves
+  Sparkles
 } from "lucide-react";
 import { useState } from "react";
 
 import { ambulanceUnits, type ActivityItem } from "../data/mock-data";
 import { useUiStore } from "../stores/ui-store";
+import { AiAvatar } from "./ai-avatar";
 import { StatusPill, SurfaceCard } from "./ui";
 
 export function MapPlaceholder() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <SurfaceCard className="overflow-hidden">
       <div className="flex items-center justify-between gap-3">
@@ -31,27 +33,35 @@ export function MapPlaceholder() {
         </div>
         <StatusPill status="Map layer ready" tone="blue" />
       </div>
-      <div className="relative mt-5 h-[360px] overflow-hidden rounded-[8px] border border-[var(--hos-color-border)] bg-[linear-gradient(135deg,rgba(37,99,235,0.12),rgba(5,150,105,0.08)),var(--hos-color-surface)]">
+      <div className="relative mt-5 h-[360px] overflow-hidden rounded-[8px] border border-[var(--hos-color-border)] bg-[linear-gradient(135deg,rgba(15,23,42,0.92),rgba(8,47,73,0.82))] text-white shadow-[inset_0_1px_rgba(255,255,255,0.08)]">
         <div
           aria-hidden="true"
-          className="absolute inset-0 opacity-70 [background-image:linear-gradient(rgba(100,116,139,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(100,116,139,0.16)_1px,transparent_1px)] [background-size:34px_34px]"
+          className="absolute inset-0 opacity-70 [background-image:linear-gradient(rgba(125,211,252,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.14)_1px,transparent_1px)] [background-size:34px_34px]"
         />
-        <div className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[8px] border border-blue-300/40 bg-blue-500/15 text-blue-700 shadow-xl backdrop-blur-xl dark:text-blue-200">
+        <motion.div
+          animate={reduceMotion ? { scale: 1, opacity: 0.78 } : { scale: [1, 1.07, 1], opacity: [0.78, 1, 0.78] }}
+          aria-hidden="true"
+          className="absolute left-[10%] right-[10%] top-[58%] h-px origin-left bg-gradient-to-r from-cyan-300/0 via-cyan-300/70 to-emerald-300/0"
+          transition={reduceMotion ? { duration: 0 } : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <div className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[8px] border border-blue-300/40 bg-blue-500/15 text-blue-100 shadow-xl backdrop-blur-xl">
           <MapPin aria-hidden="true" className="size-7" />
         </div>
         {ambulanceUnits.map((unit) => (
-          <div
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface-elevated)] px-3 py-2 shadow-xl backdrop-blur-xl"
+          <motion.div
+            animate={reduceMotion ? { x: 0, y: 0 } : { x: [0, unit.id.endsWith("1") ? 8 : -7, 0], y: [0, unit.id.endsWith("2") ? -6 : 5, 0] }}
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[8px] border border-white/10 bg-white/10 px-3 py-2 shadow-xl backdrop-blur-xl"
             key={unit.id}
             style={{ left: `${unit.x}%`, top: `${unit.y}%` }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
           >
             <div className="flex items-center gap-2">
               <Ambulance aria-hidden="true" className="size-4 text-rose-600 dark:text-rose-300" />
-              <span className="text-sm font-semibold text-[var(--hos-color-text)]">{unit.id}</span>
-              <span className="text-xs text-[var(--hos-color-text-muted)]">{unit.eta}</span>
+              <span className="text-sm font-semibold text-white">{unit.id}</span>
+              <span className="text-xs text-slate-300">{unit.eta}</span>
             </div>
-            <p className="mt-1 max-w-[170px] text-xs text-[var(--hos-color-text-muted)]">{unit.status}</p>
-          </div>
+            <p className="mt-1 max-w-[170px] text-xs text-slate-300">{unit.status}</p>
+          </motion.div>
         ))}
       </div>
     </SurfaceCard>
@@ -79,9 +89,7 @@ export function ChatInterface() {
     <SurfaceCard className="flex min-h-[620px] flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--hos-color-border)] pb-4">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-[8px] bg-blue-500/10 text-blue-700 dark:text-blue-200">
-            <BrainCircuit aria-hidden="true" className="size-5" />
-          </span>
+          <AiAvatar mode="speaking" showLabel={false} size="sm" />
           <div>
             <h2 className="font-semibold text-[var(--hos-color-text)]">AI Copilot</h2>
             <p className="text-sm text-[var(--hos-color-text-muted)]">Context-aware operational assistant.</p>
@@ -92,7 +100,12 @@ export function ChatInterface() {
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto py-5">
         {messages.map((message, index) => (
-          <div className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")} key={`${message.role}-${index}`}>
+          <motion.div
+            animate={{ opacity: 1, y: 0 }}
+            className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}
+            initial={{ opacity: 0, y: 8 }}
+            key={`${message.role}-${index}`}
+          >
             <div
               className={cn(
                 "max-w-[82%] rounded-[8px] px-4 py-3 text-sm leading-6 shadow-sm",
@@ -103,7 +116,7 @@ export function ChatInterface() {
             >
               {message.text}
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -176,7 +189,7 @@ export function VoiceAssistant() {
         }}
         type="button"
       >
-        {listening ? <Waves aria-hidden="true" className="size-10" /> : <Mic aria-hidden="true" className="size-10" />}
+        {listening ? <AiAvatar mode="listening" showLabel={false} size="lg" /> : <Mic aria-hidden="true" className="size-10" />}
       </button>
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         <Button variant="outline">
@@ -212,8 +225,15 @@ export function AgentGrid() {
         <StatusPill status="6 active" tone="violet" />
       </div>
       <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {agents.map((agent) => (
-          <article className="rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50 p-4 dark:bg-slate-900/60" key={agent.name}>
+        {agents.map((agent, index) => (
+          <motion.article
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50/80 p-4 shadow-sm backdrop-blur-xl dark:bg-slate-900/60"
+            initial={{ opacity: 0, y: 10 }}
+            key={agent.name}
+            transition={{ delay: index * 0.04, duration: 0.28 }}
+            whileHover={{ y: -3 }}
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="flex size-9 items-center justify-center rounded-[8px] bg-blue-500/10 text-blue-700 dark:text-blue-200">
@@ -226,7 +246,7 @@ export function AgentGrid() {
               </div>
               <StatusPill status={agent.status} tone={agent.tone} />
             </div>
-          </article>
+          </motion.article>
         ))}
       </div>
     </SurfaceCard>
@@ -245,7 +265,13 @@ export function AuditStream({ items }: { readonly items: readonly ActivityItem[]
       </div>
       <div className="mt-5 space-y-3">
         {items.map((item, index) => (
-          <div className="flex items-start gap-3 rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50 p-4 dark:bg-slate-900/60" key={`${item.actor}-${index}`}>
+          <motion.div
+            animate={{ opacity: 1, x: 0 }}
+            className="flex items-start gap-3 rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50/80 p-4 shadow-sm backdrop-blur-xl dark:bg-slate-900/60"
+            initial={{ opacity: 0, x: 10 }}
+            key={`${item.actor}-${index}`}
+            transition={{ delay: index * 0.035, duration: 0.28 }}
+          >
             <CircleDot aria-hidden="true" className="mt-1 size-4 text-blue-600 dark:text-blue-300" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-3">
@@ -254,7 +280,7 @@ export function AuditStream({ items }: { readonly items: readonly ActivityItem[]
               </div>
               <p className="mt-1 text-sm leading-6 text-[var(--hos-color-text-muted)]">{item.detail}</p>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </SurfaceCard>
@@ -269,7 +295,7 @@ export function InsightBriefs() {
         "Radiology report turnaround predicts a downstream billing delay unless STAT reads are rebalanced.",
         "Nursing pressure is concentrated in two skill groups, not total headcount."
       ].map((brief) => (
-        <SurfaceCard className="bg-[linear-gradient(135deg,rgba(37,99,235,0.08),rgba(5,150,105,0.06)),var(--hos-color-surface)]" key={brief}>
+        <SurfaceCard className="hos-aurora-border bg-[linear-gradient(135deg,rgba(37,99,235,0.10),rgba(5,150,105,0.07)),var(--hos-color-surface-elevated)]" key={brief}>
           <Sparkles aria-hidden="true" className="size-5 text-blue-600 dark:text-blue-300" />
           <p className="mt-4 text-sm font-semibold leading-6 text-[var(--hos-color-text)]">{brief}</p>
           <div className="mt-4 flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-200">

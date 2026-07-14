@@ -1,5 +1,6 @@
-import { ReportsPage } from "../../../features/enterprise/components/reports-page";
+﻿import { BlueprintRoute } from "../../../features/enterprise/components/blueprint-route";
 
 export default function ReportsRoute() {
-  return <ReportsPage />;
+  return <BlueprintRoute page="reports" />;
 }
+

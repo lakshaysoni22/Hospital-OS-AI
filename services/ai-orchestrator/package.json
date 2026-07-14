@@ -1,0 +1,14 @@
+{
+  "name": "@hospitalos/ai-orchestrator",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "python -m compileall app",
+    "clean": "python -c \"import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ['.pytest_cache', '.ruff_cache', '.pyright']]\"",
+    "dev": "python -m app",
+    "lint": "ruff check .",
+    "test": "pytest",
+    "typecheck": "pyright"
+  }
+}
+

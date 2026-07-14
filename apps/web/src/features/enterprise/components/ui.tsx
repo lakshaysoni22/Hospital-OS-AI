@@ -1,0 +1,503 @@
+"use client";
+
+import { Button, cn } from "@hospitalos/ui";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ChevronRight,
+  File,
+  FileText,
+  Loader2,
+  UploadCloud,
+  X
+} from "lucide-react";
+import { useRef, useState } from "react";
+
+import type {
+  ActivityItem,
+  AiRecommendation,
+  KpiMetric,
+  StatusTone,
+  TableColumn,
+  TableRecord
+} from "../data/mock-data";
+import { HeatBar, Sparkline } from "./charts";
+
+export const toneClasses: Record<StatusTone, string> = {
+  amber: "border-amber-300/40 bg-amber-500/10 text-amber-700 dark:text-amber-200",
+  blue: "border-blue-300/40 bg-blue-500/10 text-blue-700 dark:text-blue-200",
+  cyan: "border-cyan-300/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-200",
+  emerald: "border-emerald-300/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200",
+  rose: "border-rose-300/40 bg-rose-500/10 text-rose-700 dark:text-rose-200",
+  slate: "border-slate-300/40 bg-slate-500/10 text-slate-700 dark:text-slate-200",
+  violet: "border-violet-300/40 bg-violet-500/10 text-violet-700 dark:text-violet-200"
+};
+
+export function PageHeader({
+  actions,
+  description,
+  eyebrow,
+  title
+}: {
+  readonly actions?: React.ReactNode;
+  readonly description: string;
+  readonly eyebrow: string;
+  readonly title: string;
+}) {
+  return (
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="max-w-3xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--hos-color-text-muted)]">
+          {eyebrow}
+        </p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[0] text-[var(--hos-color-text)] sm:text-4xl">
+          {title}
+        </h1>
+        <p className="mt-3 text-base leading-7 text-[var(--hos-color-text-muted)]">{description}</p>
+      </div>
+      {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
+    </div>
+  );
+}
+
+export function SurfaceCard({
+  children,
+  className
+}: {
+  readonly children: React.ReactNode;
+  readonly className?: string;
+}) {
+  return (
+    <section
+      className={cn(
+        "rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface)] p-5 shadow-[0_18px_55px_rgba(15,23,42,0.08)]",
+        className
+      )}
+    >
+      {children}
+    </section>
+  );
+}
+
+export function StatusPill({ status, tone }: { readonly status: string; readonly tone: StatusTone }) {
+  return (
+    <span className={cn("inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold", toneClasses[tone])}>
+      {status}
+    </span>
+  );
+}
+
+export function KpiGrid({ metrics }: { readonly metrics: readonly KpiMetric[] }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {metrics.map((metric) => (
+        <KpiCard key={metric.label} metric={metric} />
+      ))}
+    </div>
+  );
+}
+
+export function KpiCard({ metric }: { readonly metric: KpiMetric }) {
+  return (
+    <article className="group rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface)] p-4 shadow-[0_18px_55px_rgba(15,23,42,0.07)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_70px_rgba(15,23,42,0.11)]">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-[var(--hos-color-text-muted)]">{metric.label}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-[0] text-[var(--hos-color-text)]">
+            {metric.value}
+          </p>
+        </div>
+        <StatusPill status={metric.delta} tone={metric.tone} />
+      </div>
+      <div className="mt-4">
+        <Sparkline data={metric.trend} tone={metric.tone} />
+      </div>
+    </article>
+  );
+}
+
+export function DataTable({
+  columns,
+  rows,
+  title
+}: {
+  readonly columns: readonly TableColumn[];
+  readonly rows: readonly TableRecord[];
+  readonly title: string;
+}) {
+  return (
+    <SurfaceCard className="overflow-hidden p-0">
+      <div className="flex items-center justify-between border-b border-[var(--hos-color-border)] px-5 py-4">
+        <div>
+          <h2 className="text-base font-semibold text-[var(--hos-color-text)]">{title}</h2>
+          <p className="mt-1 text-sm text-[var(--hos-color-text-muted)]">Prioritized by AI and policy guardrails.</p>
+        </div>
+        <Button className="h-9 px-3" variant="outline">
+          Export
+          <FileText aria-hidden="true" className="size-4" />
+        </Button>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead className="bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500 dark:bg-slate-900/70 dark:text-slate-400">
+            <tr>
+              {columns.map((column) => (
+                <th className="px-5 py-3 font-semibold" key={column.key}>
+                  {column.label}
+                </th>
+              ))}
+              <th className="px-5 py-3 text-right font-semibold">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--hos-color-border)]">
+            {rows.map((row) => (
+              <tr className="transition hover:bg-slate-50/70 dark:hover:bg-slate-900/50" key={row.id}>
+                {columns.map((column) => (
+                  <td className="px-5 py-4 text-[var(--hos-color-text)]" key={column.key}>
+                    {column.key === "status" ? (
+                      <StatusPill status={row[column.key]} tone={row.status === "Escalated" ? "rose" : row.status === "In progress" ? "amber" : "emerald"} />
+                    ) : column.key === "priority" ? (
+                      <span className="font-medium">{row[column.key]}</span>
+                    ) : (
+                      <span>{row[column.key]}</span>
+                    )}
+                  </td>
+                ))}
+                <td className="px-5 py-4 text-right">
+                  <button className="inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-sm font-semibold text-blue-600 transition hover:bg-blue-500/10 dark:text-blue-300">
+                    Review
+                    <ChevronRight aria-hidden="true" className="size-4" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function ActivityFeed({ items, title = "Activity feed" }: { readonly items: readonly ActivityItem[]; readonly title?: string }) {
+  return (
+    <SurfaceCard>
+      <h2 className="text-base font-semibold text-[var(--hos-color-text)]">{title}</h2>
+      <div className="mt-5 space-y-4">
+        {items.map((item) => (
+          <div className="flex gap-3" key={`${item.actor}-${item.time}`}>
+            <span className={cn("mt-1 size-2.5 rounded-full", {
+              "bg-amber-500": item.tone === "amber",
+              "bg-blue-600": item.tone === "blue",
+              "bg-cyan-600": item.tone === "cyan",
+              "bg-emerald-600": item.tone === "emerald",
+              "bg-rose-600": item.tone === "rose",
+              "bg-slate-500": item.tone === "slate",
+              "bg-violet-600": item.tone === "violet"
+            })} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-semibold text-[var(--hos-color-text)]">{item.actor}</p>
+                <span className="shrink-0 text-xs text-[var(--hos-color-text-muted)]">{item.time}</span>
+              </div>
+              <p className="mt-1 text-sm leading-6 text-[var(--hos-color-text-muted)]">{item.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function AiRecommendationPanel({ recommendations }: { readonly recommendations: readonly AiRecommendation[] }) {
+  return (
+    <SurfaceCard className="bg-[linear-gradient(135deg,rgba(37,99,235,0.10),rgba(124,58,237,0.08)),var(--hos-color-surface)]">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-[var(--hos-color-text)]">AI recommendations</h2>
+          <p className="mt-1 text-sm text-[var(--hos-color-text-muted)]">Ranked by predicted operational impact.</p>
+        </div>
+        <StatusPill status="Governed" tone="emerald" />
+      </div>
+      <div className="mt-5 space-y-3">
+        {recommendations.map((item) => (
+          <article className="rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface-elevated)] p-4 backdrop-blur-xl" key={item.title}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-[var(--hos-color-text)]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[var(--hos-color-text-muted)]">{item.recommendation}</p>
+              </div>
+              <span className="shrink-0 rounded-full bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-200">
+                {item.confidence}
+              </span>
+            </div>
+            <div className="mt-3 flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-200">
+              <CheckCircle2 aria-hidden="true" className="size-4" />
+              {item.impact}
+            </div>
+          </article>
+        ))}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function WorkflowRail({ steps }: { readonly steps: readonly string[] }) {
+  return (
+    <SurfaceCard>
+      <h2 className="text-base font-semibold text-[var(--hos-color-text)]">Workflow</h2>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {steps.map((step, index) => (
+          <div className="rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50 p-4 dark:bg-slate-900/60" key={step}>
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hos-color-text-muted)]">
+              Step {index + 1}
+            </span>
+            <p className="mt-2 font-semibold text-[var(--hos-color-text)]">{step}</p>
+            <HeatBar tone={index === 0 ? "blue" : index === 1 ? "cyan" : index === 2 ? "amber" : "emerald"} value={70 + index * 7} />
+          </div>
+        ))}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function SkeletonCard() {
+  return (
+    <div className="animate-pulse rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface)] p-5">
+      <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+      <div className="mt-5 h-8 w-48 rounded bg-slate-200 dark:bg-slate-800" />
+      <div className="mt-5 h-28 rounded bg-slate-200 dark:bg-slate-800" />
+    </div>
+  );
+}
+
+export function EmptyState({
+  action,
+  description,
+  title
+}: {
+  readonly action: string;
+  readonly description: string;
+  readonly title: string;
+}) {
+  return (
+    <SurfaceCard className="flex min-h-[260px] flex-col items-center justify-center text-center">
+      <div className="flex size-12 items-center justify-center rounded-[8px] border border-blue-300/40 bg-blue-500/10 text-blue-700 dark:text-blue-200">
+        <FileText aria-hidden="true" className="size-5" />
+      </div>
+      <h2 className="mt-4 text-lg font-semibold text-[var(--hos-color-text)]">{title}</h2>
+      <p className="mt-2 max-w-md text-sm leading-6 text-[var(--hos-color-text-muted)]">{description}</p>
+      <Button className="mt-5" variant="outline">
+        {action}
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Button>
+    </SurfaceCard>
+  );
+}
+
+export function ErrorState() {
+  return (
+    <SurfaceCard className="border-rose-300/40 bg-rose-50/70 dark:bg-rose-950/20">
+      <div className="flex items-start gap-3">
+        <AlertCircle aria-hidden="true" className="mt-0.5 size-5 text-rose-600 dark:text-rose-300" />
+        <div>
+          <h2 className="font-semibold text-rose-950 dark:text-rose-50">Live feed degraded</h2>
+          <p className="mt-1 text-sm leading-6 text-rose-800 dark:text-rose-100/80">
+            The frontend keeps the last trusted snapshot visible while backend integrations reconnect.
+          </p>
+        </div>
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function Modal({
+  children,
+  onClose,
+  open,
+  title
+}: {
+  readonly children: React.ReactNode;
+  readonly onClose: () => void;
+  readonly open: boolean;
+  readonly title: string;
+}) {
+  if (!open) {
+    return null;
+  }
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div className="w-full max-w-xl rounded-[8px] border border-[var(--hos-color-border)] bg-[var(--hos-color-surface)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--hos-color-border)] px-5 py-4">
+          <h2 className="font-semibold text-[var(--hos-color-text)]" id="modal-title">{title}</h2>
+          <button aria-label="Close modal" className="rounded-[6px] p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800" onClick={onClose} type="button">
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+        <div className="p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Drawer({
+  children,
+  onClose,
+  open,
+  title
+}: {
+  readonly children: React.ReactNode;
+  readonly onClose: () => void;
+  readonly open: boolean;
+  readonly title: string;
+}) {
+  if (!open) {
+    return null;
+  }
+
+  return (
+    <div className="fixed inset-0 z-[65] bg-slate-950/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <aside className="ml-auto flex h-full w-full max-w-md flex-col border-l border-[var(--hos-color-border)] bg-[var(--hos-color-surface)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--hos-color-border)] px-5 py-4">
+          <h2 className="font-semibold text-[var(--hos-color-text)]" id="drawer-title">{title}</h2>
+          <button aria-label="Close drawer" className="rounded-[6px] p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800" onClick={onClose} type="button">
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+      </aside>
+    </div>
+  );
+}
+
+export function FileUploadCard() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState("Care pathway bundle.pdf");
+
+  return (
+    <SurfaceCard>
+      <div className="flex items-start gap-4">
+        <div className="flex size-11 items-center justify-center rounded-[8px] border border-blue-300/40 bg-blue-500/10 text-blue-700 dark:text-blue-200">
+          <UploadCloud aria-hidden="true" className="size-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold text-[var(--hos-color-text)]">File upload</h2>
+          <p className="mt-1 text-sm leading-6 text-[var(--hos-color-text-muted)]">
+            Attach clinical packets, payer files, device logs, or operational PDFs for AI-assisted routing.
+          </p>
+          <button
+            className="mt-4 flex w-full items-center justify-between rounded-[8px] border border-dashed border-[var(--hos-color-border)] bg-slate-50 px-4 py-4 text-left transition hover:border-blue-400 hover:bg-blue-50 dark:bg-slate-900/60 dark:hover:bg-blue-950/20"
+            onClick={() => inputRef.current?.click()}
+            type="button"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <File aria-hidden="true" className="size-5 shrink-0 text-blue-600 dark:text-blue-300" />
+              <span className="min-w-0 truncate text-sm font-medium text-[var(--hos-color-text)]">{fileName}</span>
+            </span>
+            <span className="text-xs font-semibold text-[var(--hos-color-text-muted)]">Change</span>
+          </button>
+          <input
+            className="sr-only"
+            onChange={(event) => {
+              const nextFile = event.target.files?.[0]?.name;
+
+              if (nextFile) {
+                setFileName(nextFile);
+              }
+            }}
+            ref={inputRef}
+            type="file"
+          />
+        </div>
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function CalendarCard() {
+  const days = Array.from({ length: 21 }, (_, index) => index + 1);
+
+  return (
+    <SurfaceCard>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="font-semibold text-[var(--hos-color-text)]">Clinical calendar</h2>
+          <p className="mt-1 text-sm text-[var(--hos-color-text-muted)]">OR, rounds, staffing, and discharge cadence.</p>
+        </div>
+        <StatusPill status="July 2026" tone="blue" />
+      </div>
+      <div className="mt-5 grid grid-cols-7 gap-2 text-center text-sm">
+        {["M", "T", "W", "T", "F", "S", "S"].map((day) => (
+          <span className="text-xs font-semibold text-[var(--hos-color-text-muted)]" key={day}>
+            {day}
+          </span>
+        ))}
+        {days.map((day) => (
+          <button
+            className={cn(
+              "aspect-square rounded-[8px] border border-[var(--hos-color-border)] text-sm font-semibold transition hover:border-blue-400 hover:bg-blue-500/10",
+              day === 14 ? "border-blue-500 bg-blue-500 text-white" : "bg-slate-50 dark:bg-slate-900/60",
+              day === 18 || day === 19 ? "border-amber-400/60 bg-amber-500/10 text-amber-700 dark:text-amber-200" : ""
+            )}
+            key={day}
+            type="button"
+          >
+            {day}
+          </button>
+        ))}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function ReportViewer() {
+  return (
+    <SurfaceCard>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold text-[var(--hos-color-text)]">Report viewer</h2>
+          <p className="mt-1 text-sm text-[var(--hos-color-text-muted)]">Executive daily operating report.</p>
+        </div>
+        <Button className="h-9 px-3" variant="outline">
+          Generate
+          <Loader2 aria-hidden="true" className="size-4" />
+        </Button>
+      </div>
+      <div className="mt-5 space-y-3 rounded-[8px] border border-[var(--hos-color-border)] bg-slate-50 p-4 dark:bg-slate-900/60">
+        {["Capacity outlook", "Care quality exceptions", "Revenue and payer risk", "AI governance attestations"].map((section, index) => (
+          <div className="flex items-center gap-3 rounded-[8px] bg-[var(--hos-color-surface)] p-3" key={section}>
+            <span className="flex size-7 items-center justify-center rounded-[6px] bg-blue-500/10 text-xs font-semibold text-blue-700 dark:text-blue-200">
+              {index + 1}
+            </span>
+            <span className="font-medium text-[var(--hos-color-text)]">{section}</span>
+          </div>
+        ))}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+export function PdfPreview() {
+  return (
+    <SurfaceCard>
+      <h2 className="font-semibold text-[var(--hos-color-text)]">PDF preview</h2>
+      <div className="mt-5 rounded-[8px] border border-[var(--hos-color-border)] bg-slate-100 p-4 dark:bg-slate-950">
+        <div className="mx-auto min-h-[420px] max-w-[300px] rounded-[6px] bg-white p-6 shadow-2xl">
+          <div className="h-4 w-32 rounded bg-slate-900" />
+          <div className="mt-6 h-2 rounded bg-slate-200" />
+          <div className="mt-2 h-2 w-5/6 rounded bg-slate-200" />
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            <div className="h-20 rounded bg-blue-100" />
+            <div className="h-20 rounded bg-emerald-100" />
+          </div>
+          <div className="mt-8 space-y-2">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div className="h-2 rounded bg-slate-200" key={index} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </SurfaceCard>
+  );
+}

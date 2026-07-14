@@ -1,0 +1,14 @@
+{
+  "name": "@hospitalos/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "python -m compileall app",
+    "clean": "python -c \"import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ['.pytest_cache', '.ruff_cache', '.pyright']]\"",
+    "dev": "uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+    "lint": "ruff check .",
+    "test": "pytest",
+    "typecheck": "pyright"
+  }
+}
+

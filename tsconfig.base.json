@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "allowJs": false,
+    "baseUrl": ".",
+    "declaration": true,
+    "declarationMap": true,
+    "esModuleInterop": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@hospitalos/assets": ["packages/assets/src/index.ts"],
+      "@hospitalos/constants": ["packages/constants/src/index.ts"],
+      "@hospitalos/contracts": ["packages/contracts/src/index.ts"],
+      "@hospitalos/design-system": ["packages/design-system/src/index.ts"],
+      "@hospitalos/env": ["packages/env/src/index.ts"],
+      "@hospitalos/event-bus": ["packages/event-bus/src/index.ts"],
+      "@hospitalos/hooks": ["packages/hooks/src/index.ts"],
+      "@hospitalos/sdk": ["packages/sdk/src/index.ts"],
+      "@hospitalos/types": ["packages/types/src/index.ts"],
+      "@hospitalos/ui": ["packages/ui/src/index.ts"],
+      "@hospitalos/utils": ["packages/utils/src/index.ts"],
+      "@hospitalos/validation": ["packages/validation/src/index.ts"]
+    },
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022",
+    "verbatimModuleSyntax": true
+  }
+}
+

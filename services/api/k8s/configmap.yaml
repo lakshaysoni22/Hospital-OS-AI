@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hospitalos-api-config
+data:
+  HOSPITALOS_ENVIRONMENT: production
+  HOSPITALOS_API_V1_PREFIX: /api/v1
+  HOSPITALOS_AI_DEFAULT_PROVIDER: disabled
+  HOSPITALOS_STORAGE_ROOT: /var/lib/hospitalos/storage

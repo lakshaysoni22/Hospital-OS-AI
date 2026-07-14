@@ -1,0 +1,2 @@
+"""HospitalOS API service package."""
+

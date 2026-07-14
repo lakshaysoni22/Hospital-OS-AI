@@ -1,0 +1,2 @@
+"""Integration platform package."""
+

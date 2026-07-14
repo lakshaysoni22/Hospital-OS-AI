@@ -1,0 +1,42 @@
+[project]
+name = "hospitalos-ai-orchestrator"
+version = "0.0.0"
+description = "AI orchestration shell prepared for future LangGraph, MCP, and RAG integration"
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.8.0",
+  "pydantic-settings>=2.3.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pyright>=1.1.0",
+  "pytest>=8.3.0",
+  "ruff>=0.8.0"
+]
+langgraph = [
+  "langgraph>=0.2.0"
+]
+mcp = [
+  "mcp>=1.0.0"
+]
+rag = [
+  "chromadb>=0.5.0",
+  "langchain>=0.3.0"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pyright]
+include = ["app"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "RUF"]
+

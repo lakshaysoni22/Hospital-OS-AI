@@ -1,0 +1,19 @@
+{
+  "name": "@hospitalos/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./eslint/base": "./eslint/base.mjs",
+    "./prettier/base": "./prettier/base.mjs",
+    "./typescript/base": "./typescript/base.json",
+    "./typescript/next": "./typescript/next.json",
+    "./typescript/react-library": "./typescript/react-library.json"
+  },
+  "files": ["eslint", "prettier", "typescript"],
+  "scripts": {
+    "lint": "echo \"config package has no lint target\"",
+    "typecheck": "echo \"config package has no typecheck target\""
+  }
+}
+

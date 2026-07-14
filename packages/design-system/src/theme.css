@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  --hos-color-bg: #f7f8fa;
+  --hos-color-surface: #ffffff;
+  --hos-color-surface-elevated: rgba(255, 255, 255, 0.78);
+  --hos-color-text: #111827;
+  --hos-color-text-muted: #5b6472;
+  --hos-color-border: #d8dee8;
+  --hos-color-focus: #2563eb;
+  --hos-color-accent: #2563eb;
+  --hos-color-success: #059669;
+  --hos-color-warning: #d97706;
+  --hos-color-danger: #dc2626;
+  --hos-color-shadow: #111827;
+  --hos-radius-card: 8px;
+  --hos-radius-control: 6px;
+  --hos-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --hos-color-bg: #080b10;
+  --hos-color-surface: #111722;
+  --hos-color-surface-elevated: rgba(17, 24, 39, 0.72);
+  --hos-color-text: #f8fafc;
+  --hos-color-text-muted: #a8b3c4;
+  --hos-color-border: #273244;
+  --hos-color-focus: #60a5fa;
+  --hos-color-accent: #60a5fa;
+  --hos-color-success: #34d399;
+  --hos-color-warning: #f59e0b;
+  --hos-color-danger: #f87171;
+  --hos-color-shadow: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --hos-color-bg: #080b10;
+    --hos-color-surface: #111722;
+    --hos-color-surface-elevated: rgba(17, 24, 39, 0.72);
+    --hos-color-text: #f8fafc;
+    --hos-color-text-muted: #a8b3c4;
+    --hos-color-border: #273244;
+    --hos-color-focus: #60a5fa;
+    --hos-color-accent: #60a5fa;
+    --hos-color-success: #34d399;
+    --hos-color-warning: #f59e0b;
+    --hos-color-danger: #f87171;
+    --hos-color-shadow: #000000;
+  }
+}
+

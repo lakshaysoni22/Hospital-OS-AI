@@ -35,3 +35,5 @@ pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 services/api/var/
+.vercel
+.env*

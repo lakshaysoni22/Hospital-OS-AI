@@ -1,0 +1,38 @@
+{
+  "services": {
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs"
+    },
+    "ai-orchestrator": {
+      "root": "services/ai-orchestrator"
+    },
+    "api": {
+      "root": "services/api",
+      "entrypoint": "app.main:app"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/ai-orchestrator(/.*)?",
+      "destination": {
+        "type": "service",
+        "service": "ai-orchestrator"
+      }
+    },
+    {
+      "source": "/api/api(/.*)?",
+      "destination": {
+        "type": "service",
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "web"
+      }
+    }
+  ]
+}

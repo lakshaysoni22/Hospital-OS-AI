@@ -22,6 +22,8 @@ Transforming fragmented hospital operations into one intelligent, real-time, AI-
 
 ---
 
+Vercel Link https://hospital-os-ai-web-opal.vercel.app/dashboard
+
 ## 🚀 Vision
 
 **HospitalOS AI** is not just another Hospital Management System (HMS) or Electronic Health Record (EHR) database. 
